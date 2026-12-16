@@ -7,6 +7,40 @@ probability. We ask whether they make better rerankers than reranker fine-tunes 
 whether their calibration is of use (RQ2). Every number in the paper's tables is generated from `results/` by
 `src/cdm/paper_tables.py`; this repository holds the code that produced those results.
 
+## Papers
+
+This repository accompanies two papers with the same title:
+
+- the arXiv preprint (v1), and
+- the short paper at ECIR 2027 (accepted; *Advances in Information Retrieval*, LNCS, Springer; to appear).
+
+```bibtex
+@misc{dinzinger2026systemone,
+  title         = {System One Models Are Not Better Rerankers},
+  author        = {Dinzinger, Michael and Ghosh Dastidar, Kanishka and Granitzer, Michael},
+  year          = {2026},
+  eprint        = {2610.32318},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{dinzinger2027systemone,
+  title        = {System One Models Are Not Better Rerankers},
+  author       = {Dinzinger, Michael and Ghosh Dastidar, Kanishka and Granitzer, Michael},
+  booktitle    = {Advances in Information Retrieval (ECIR 2027)},
+  series       = {Lecture Notes in Computer Science},
+  publisher    = {Springer},
+  year         = {2027},
+  note         = {to appear}
+}
+```
+
+| paper | state of this repository | tables |
+| --- | --- | --- |
+| arXiv | branch `main` (tag `arxiv-v1`) | `python -m cdm.paper_tables` -> `tables/` |
+| ECIR 2027 | branch `ecir2027` (tag `ecir2027-camera-ready`) | `python -m cdm.paper_tables_ecir` -> `tables/ecir/` |
+
+Both read the same `results/` files; the two branches differ only in the ECIR table generator, its test and its tables.
+
 ## Contents
 
 ```
@@ -20,10 +54,11 @@ src/cdm/            the `cdm` package and command line
   posthoc.py          temperature and Platt scaling fitted on MS MARCO dev (RQ2)
   finetune_data.py,   our reranker fine-tunes of Qwen3.5-9B ("Ours-9B") and Qwen3.8-27B ("Ours-27B")
   finetune.py
-  paper_tables.py     results/*.csv -> tables/*.tex
+  paper_tables.py     results/*.csv -> tables/*.tex (arXiv paper)
+  paper_tables_ecir.py  results/*.csv -> tables/ecir/*.tex (ECIR short paper; branch `ecir2027` only)
 results/results.csv   one row per system, collection and analysis (all metrics; see below)
 results/literature.csv published numbers on the same candidates, used where we did not rerun a system
-tables/               the generated LaTeX tables
+tables/               the generated LaTeX tables (`tables/ecir/` on branch `ecir2027`)
 tests/                unit tests (pytest; no GPU, no downloads)
 container/            Apptainer definitions: cdm.def (everything), lightning-ir.def (the Set-Encoder only)
 requirements-frozen*.txt  the exact package versions of the two images the results were computed with
@@ -32,7 +67,7 @@ run_all.sh            every step from downloads to tables
 
 ## Reproduce the tables (no GPU)
 
-The tables need only the Python standard library:
+The tables need only the Python standard library. On `main` (arXiv paper):
 
 ```bash
 PYTHONPATH=src python -m cdm.paper_tables      # -> tables/{triplets,context,calibration,question-ablation}.tex
@@ -43,6 +78,12 @@ with paired t-tests), `context.tex` Table 2 (every other system per collection, 
 Table 3 (RQ2: ECE natively and after temperature/Platt scaling, Brier, the fixed cutoff p >= 0.5 with its regret and
 set size, the count test) and `question-ablation.tex` Table 4 (S1Rank's question against the paper's, for every
 system that is asked a question).
+
+On branch `ecir2027` (ECIR short paper):
+
+```bash
+PYTHONPATH=src python -m cdm.paper_tables_ecir   # -> tables/ecir/{triplets,calibration,context-short}.tex
+```
 
 ## Reproduce the results
 
@@ -112,8 +153,8 @@ as separate systems (`<name>-prompted-answer`: the paper's, `<name>-prompted`: S
 `a100` marks a second run of a system on the same candidates (efficiency measurements on one GPU type; also the
 source of the probabilities where the default cell is a published number), `ckpt<N>` the checkpoint selection of
 Ours-9B and Ours-27B on 200 MS MARCO dev queries (`subset` `max200`; Ours-27B's `final` is the row without a variant).
-Significance rows of the paper's question have the variant `vs-<other>@answer`; those without a suffix are S1Rank's
-question (the ECIR version's Table 1). The file is `results.csv` of our working repository restricted to the systems
+Significance rows of the paper's question have the variant `vs-<other>@answer`; those without a suffix belong to S1Rank's
+question (the question ablation and the ECIR submission). The file is `results.csv` of our working repository restricted to the systems
 registered here, without the columns that point into our cluster (output paths, job ids, code revisions).
 
 ## Tests
